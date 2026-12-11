@@ -16,7 +16,7 @@ python -m http.server 8765
 
 - **Google Maps** (enlace, coordenadas `lat, lng` o dirección)
 - **Banco / CLABE (México)** — Validación automática de CLABE (18 dígitos) y detección automática de banco en 3 modos:
-  - *Tarjeta con botón copiar* (`pago.html` vía GitHub Pages, 1 clic para copiar CLABE y concepto)
+  - *Tarjeta con botón copiar* (`pago.html` vía GitHub Pages, 1 clic para copiar CLABE)
   - *Texto directo* (100% offline)
   - *Solo CLABE* (100% offline)
 - **Enlace / URL**

@@ -211,7 +211,6 @@
     </div>
 
     <h1 class="beneficiary" id="name">Datos bancarios</h1>
-    <div class="amount-box hidden" id="amount"></div>
 
     <div class="field">
       <span class="field-label" id="acct-label">CLABE interbancaria</span>
@@ -219,14 +218,6 @@
     </div>
 
     <button type="button" class="btn-copy-main" id="btn-copy-clabe">Copiar CLABE</button>
-
-    <div class="row-extra hidden" id="ref-row">
-      <div class="extra-text">
-        <div class="field-label">Concepto</div>
-        <div class="extra-val" id="ref-val"></div>
-      </div>
-      <button type="button" class="btn-mini" id="btn-copy-ref">Copiar</button>
-    </div>
 
     <p class="footer">
       Abre la app de tu banco, pega la cuenta y verifica el nombre del beneficiario antes de transferir.
@@ -253,8 +244,6 @@
       const name = (params.get('n') || '').trim();
       const rawClabe = (params.get('c') || '').replace(/[^\d]/g, '');
       const bankParam = (params.get('b') || '').trim();
-      const ref = (params.get('r') || '').trim();
-      const amount = (params.get('m') || '').trim();
 
       const detectedBank = rawClabe.length === 18 ? (BANKS[rawClabe.slice(0, 3)] || '') : '';
       const bank = bankParam || detectedBank;
@@ -268,15 +257,6 @@
         const bEl = document.getElementById('bank');
         bEl.textContent = bank;
         bEl.classList.remove('hidden');
-      }
-
-      if (amount) {
-        const aEl = document.getElementById('amount');
-        const num = Number(amount.replace(/,/g, ''));
-        aEl.textContent = Number.isFinite(num)
-          ? `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
-          : `$${amount} MXN`;
-        aEl.classList.remove('hidden');
       }
 
       function formatAccount(digits) {
@@ -337,19 +317,6 @@
           btnMain.textContent = 'Selecciona y copia el número arriba';
         }
       });
-
-      if (ref) {
-        document.getElementById('ref-row').classList.remove('hidden');
-        document.getElementById('ref-val').textContent = ref;
-        const btnRef = document.getElementById('btn-copy-ref');
-        btnRef.addEventListener('click', async () => {
-          try {
-            await copyText(ref);
-            btnRef.textContent = '✓ Copiado';
-            setTimeout(() => { btnRef.textContent = 'Copiar'; }, 2000);
-          } catch {}
-        });
-      }
     })();
   </script>
 </body>

@@ -124,15 +124,11 @@
     const name = $('bank-name').value.trim();
     const clabe = $('bank-clabe').value.replace(/[^\d]/g, '');
     const bank = $('bank-inst').value.trim();
-    const ref = $('bank-ref').value.trim();
-    const amount = $('bank-amount').value.trim();
 
     const params = new URLSearchParams();
     if (name) params.set('n', name);
     if (clabe) params.set('c', clabe);
     if (bank) params.set('b', bank);
-    if (ref) params.set('r', ref);
-    if (amount) params.set('m', amount);
     return params;
   }
 
@@ -195,8 +191,6 @@
         const name = $('bank-name').value.trim();
         const clabe = $('bank-clabe').value.replace(/[^\d]/g, '');
         const bank = $('bank-inst').value.trim();
-        const ref = $('bank-ref').value.trim();
-        const amount = $('bank-amount').value.trim();
 
         if (!clabe && !name) return '';
         if (bankMode === 'clabe') return clabe;
@@ -209,8 +203,6 @@
         if (name) lines.push(`Beneficiario: ${name}`);
         if (bank) lines.push(`Banco: ${bank}`);
         if (clabe) lines.push(`${clabe.length === 16 ? 'Tarjeta' : 'CLABE'}: ${clabe}`);
-        if (ref) lines.push(`Concepto: ${ref}`);
-        if (amount) lines.push(`Monto: $${amount} MXN`);
         return lines.join('\n');
       }
       case 'url': {
