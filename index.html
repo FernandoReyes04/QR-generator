@@ -40,6 +40,7 @@
           <!-- SELECTOR DE TIPO DE QR (TODAS LAS OPCIONES) -->
           <div class="type-strip" role="tablist" aria-label="Tipo de QR">
             <button class="pill active" data-type="maps" role="tab" aria-selected="true">Maps</button>
+            <button class="pill" data-type="bank" role="tab" aria-selected="false">Banco / CLABE</button>
             <button class="pill" data-type="url" role="tab" aria-selected="false">Enlace</button>
             <button class="pill" data-type="text" role="tab" aria-selected="false">Texto</button>
             <button class="pill" data-type="file" role="tab" aria-selected="false">Archivo</button>
@@ -67,6 +68,53 @@
                 <button type="button" class="btn-subtle" id="btn-paste-maps">Pegar</button>
               </div>
               <p class="hint">Acepta enlaces de Google Maps, coordenadas (lat, lng) o una dirección escrita.</p>
+            </div>
+
+            <!-- 1B. BANCO / CLABE (MÉXICO) -->
+            <div class="pane" id="pane-bank">
+              <div class="stack">
+                <div>
+                  <label class="label">Modo al escanear</label>
+                  <div class="segmented" role="group" aria-label="Modo de QR bancario">
+                    <button type="button" class="seg-btn active" data-bank-mode="card">Tarjeta con botón copiar</button>
+                    <button type="button" class="seg-btn" data-bank-mode="text">Texto directo (Offline)</button>
+                    <button type="button" class="seg-btn" data-bank-mode="clabe">Solo CLABE</button>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="span-2">
+                    <label for="bank-name" class="label">Beneficiario / Nombre de la PyME</label>
+                    <input type="text" id="bank-name" placeholder="Ej: Cafetería Central S.A." autocomplete="off" />
+                  </div>
+
+                  <div class="span-2">
+                    <label for="bank-clabe" class="label">CLABE interbancaria (18 dígitos) o Tarjeta (16)</label>
+                    <input type="text" id="bank-clabe" inputmode="numeric" maxlength="22" placeholder="012180001234567894" autocomplete="off" />
+                    <div id="clabe-status" class="clabe-status hidden"></div>
+                  </div>
+
+                  <div>
+                    <label for="bank-inst" class="label">Banco (se detecta por CLABE)</label>
+                    <input type="text" id="bank-inst" placeholder="Ej: BBVA México" autocomplete="off" />
+                  </div>
+
+                  <div>
+                    <label for="bank-amount" class="label">Monto sugerido (opcional)</label>
+                    <input type="text" id="bank-amount" inputmode="decimal" placeholder="Ej: 250.00" autocomplete="off" />
+                  </div>
+
+                  <div class="span-2">
+                    <label for="bank-ref" class="label">Concepto sugerido (opcional)</label>
+                    <input type="text" id="bank-ref" placeholder="Ej: Pago de servicio" maxlength="40" autocomplete="off" />
+                  </div>
+                </div>
+
+                <div class="bank-mode-note" id="bank-mode-note">
+                  <span>Al escanear abre una tarjeta minimalista con botón de <strong>1 clic para copiar CLABE</strong> (requiere activar GitHub Pages en tu repo).</span>
+                  <button type="button" class="text-link inline-link hidden" id="btn-preview-card">Probar tarjeta ↗</button>
+                </div>
+              </div>
             </div>
 
             <!-- 2. ENLACE / URL -->

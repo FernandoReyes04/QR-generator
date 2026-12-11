@@ -640,6 +640,82 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
+/* BANK / CLABE CONTROLS */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+@media (max-width: 520px) {
+  .segmented {
+    grid-template-columns: 1fr;
+  }
+}
+
+.seg-btn {
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.clabe-status {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.clabe-status.valid {
+  color: var(--green);
+}
+
+.clabe-status.invalid {
+  color: var(--warn-ink);
+}
+
+.clabe-status.neutral {
+  color: var(--ink-muted);
+}
+
+.bank-mode-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+
+.inline-link {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
 /* TOAST & UTILS */
 .hidden {
   display: none !important;

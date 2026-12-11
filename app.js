@@ -6,8 +6,25 @@
   const MAX_BYTES = { L: 2953, M: 2331, Q: 1663, H: 1273 };
   const HISTORY_KEY = 'qr_local_history_v1';
   const THEME_KEY = 'qr_local_theme_v1';
+  const DEFAULT_PAGO_URL = 'https://fernandoreyes04.github.io/QR-generator/pago.html';
+
+  const MX_BANKS = {
+    '002': 'Banamex', '012': 'BBVA México', '014': 'Santander', '019': 'Banjercito',
+    '021': 'HSBC', '030': 'BanBajío', '032': 'IXE', '036': 'Inbursa',
+    '042': 'Mifel', '044': 'Scotiabank', '058': 'Banregio', '059': 'Invex',
+    '060': 'Bansi', '062': 'Afirme', '072': 'Banorte', '106': 'Bank of America',
+    '112': 'BMonex', '113': 'Ve por Más', '127': 'Banco Azteca', '128': 'Autofin',
+    '130': 'Compartamos', '132': 'Multiva', '133': 'Actinver', '137': 'BanCoppel',
+    '138': 'ABC Capital', '140': 'Consubanco', '141': 'Volkswagen Bank', '143': 'CIBanco',
+    '145': 'Bbase', '156': 'Sabadell', '166': 'Banco del Bienestar', '638': 'Nu México',
+    '646': 'STP', '659': 'Opciones Empresariales', '661': 'Alternativos',
+    '689': 'Fondeadora', '706': 'Arcus', '710': 'NVIO', '722': 'Mercado Pago',
+    '723': 'Cuenca', '728': 'Spin by OXXO', '734': 'Fincomún'
+  };
 
   let activeType = 'maps';
+  let bankMode = 'card';
+  let bankManuallyEdited = false;
   let uploadedFileText = '';
   let uploadedFileName = '';
   let currentQr = null;
@@ -85,7 +102,85 @@
     return dtValue.replace(/[-:]/g, '') + '00';
   }
 
-  // Builders for all 11 QR sources
+  function validateClabe(digits) {
+    if (!/^\d{18}$/.test(digits)) return false;
+    const weights = [3, 7, 1];
+    let sum = 0;
+    for (let i = 0; i < 17; i++) {
+      sum += (Number(digits[i]) * weights[i % 3]) % 10;
+    }
+    const check = (10 - (sum % 10)) % 10;
+    return check === Number(digits[17]);
+  }
+
+  function getPagoBaseUrl() {
+    if (window.location.protocol === 'https:' && window.location.hostname !== 'localhost') {
+      return new URL('pago.html', window.location.href).href;
+    }
+    return DEFAULT_PAGO_URL;
+  }
+
+  function buildBankQueryParams() {
+    const name = $('bank-name').value.trim();
+    const clabe = $('bank-clabe').value.replace(/[^\d]/g, '');
+    const bank = $('bank-inst').value.trim();
+    const ref = $('bank-ref').value.trim();
+    const amount = $('bank-amount').value.trim();
+
+    const params = new URLSearchParams();
+    if (name) params.set('n', name);
+    if (clabe) params.set('c', clabe);
+    if (bank) params.set('b', bank);
+    if (ref) params.set('r', ref);
+    if (amount) params.set('m', amount);
+    return params;
+  }
+
+  function updateClabeUi() {
+    const raw = $('bank-clabe').value.replace(/[^\d]/g, '');
+    const statusEl = $('clabe-status');
+    const detected = raw.length >= 3 ? (MX_BANKS[raw.slice(0, 3)] || '') : '';
+
+    if (detected && !bankManuallyEdited) {
+      $('bank-inst').value = detected;
+    } else if (!raw && !bankManuallyEdited) {
+      $('bank-inst').value = '';
+    }
+
+    if (!raw) {
+      statusEl.className = 'clabe-status hidden';
+      statusEl.textContent = '';
+    } else if (raw.length === 18) {
+      if (validateClabe(raw)) {
+        statusEl.className = 'clabe-status valid';
+        statusEl.textContent = detected ? `✓ CLABE válida · ${detected}` : '✓ CLABE válida (18 dígitos)';
+      } else {
+        statusEl.className = 'clabe-status invalid';
+        statusEl.textContent = '⚠ Dígito verificador inválido — revisa los 18 dígitos de la CLABE';
+      }
+    } else if (raw.length === 16) {
+      statusEl.className = 'clabe-status neutral';
+      statusEl.textContent = 'Tarjeta de 16 dígitos';
+    } else {
+      statusEl.className = 'clabe-status neutral';
+      statusEl.textContent = `${raw.length} dígitos (CLABE = 18 · Tarjeta = 16)`;
+    }
+
+    const previewBtn = $('btn-preview-card');
+    const noteEl = $('bank-mode-note').querySelector('span');
+    if (bankMode === 'card') {
+      noteEl.innerHTML = 'Al escanear abre una tarjeta minimalista con botón de <strong>1 clic para copiar CLABE</strong> (requiere activar GitHub Pages).';
+      previewBtn.classList.toggle('hidden', !raw);
+    } else if (bankMode === 'text') {
+      noteEl.innerHTML = 'Guarda Beneficiario, Banco y CLABE directo en el QR. <strong>100% offline</strong>, sin abrir navegador.';
+      previewBtn.classList.add('hidden');
+    } else {
+      noteEl.innerHTML = 'Guarda <strong>únicamente los dígitos de la CLABE</strong> para lectura directa. 100% offline.';
+      previewBtn.classList.add('hidden');
+    }
+  }
+
+  // Builders for all 12 QR sources
   function buildPayload() {
     switch (activeType) {
       case 'maps': {
@@ -95,6 +190,28 @@
         const coords = raw.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
         if (coords) return `https://www.google.com/maps?q=${coords[1]},${coords[2]}`;
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
+      }
+      case 'bank': {
+        const name = $('bank-name').value.trim();
+        const clabe = $('bank-clabe').value.replace(/[^\d]/g, '');
+        const bank = $('bank-inst').value.trim();
+        const ref = $('bank-ref').value.trim();
+        const amount = $('bank-amount').value.trim();
+
+        if (!clabe && !name) return '';
+        if (bankMode === 'clabe') return clabe;
+        if (bankMode === 'card') {
+          if (!clabe) return '';
+          const params = buildBankQueryParams();
+          return `${getPagoBaseUrl()}?${params.toString()}`;
+        }
+        const lines = [];
+        if (name) lines.push(`Beneficiario: ${name}`);
+        if (bank) lines.push(`Banco: ${bank}`);
+        if (clabe) lines.push(`${clabe.length === 16 ? 'Tarjeta' : 'CLABE'}: ${clabe}`);
+        if (ref) lines.push(`Concepto: ${ref}`);
+        if (amount) lines.push(`Monto: $${amount} MXN`);
+        return lines.join('\n');
       }
       case 'url': {
         const raw = $('url-input').value.trim();
@@ -411,6 +528,29 @@
     if (isWebUrl(currentPayload)) window.open(currentPayload, '_blank', 'noopener,noreferrer');
   });
 
+  // Bank mode segmented toggle & preview
+  document.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bankMode = btn.dataset.bankMode;
+      document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      updateClabeUi();
+      updateQr();
+    });
+  });
+
+  $('bank-inst').addEventListener('input', () => {
+    bankManuallyEdited = Boolean($('bank-inst').value.trim());
+  });
+
+  $('bank-clabe').addEventListener('input', () => {
+    updateClabeUi();
+  });
+
+  $('btn-preview-card').addEventListener('click', () => {
+    const params = buildBankQueryParams();
+    window.open(`pago.html?${params.toString()}`, '_blank', 'noopener,noreferrer');
+  });
+
   // File dropzone
   const dropzone = $('dropzone');
   const fileInput = $('file-input');
@@ -618,6 +758,7 @@
   });
 
   // Init
+  updateClabeUi();
   checkContrast();
   updateCustomSummary();
   renderHistory();

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datos para transferencia</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --subtle: #f3f4f6;
+      --border: #e5e7eb;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --faint: #94a3b8;
+      --primary: #111111;
+      --primary-ink: #ffffff;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-ink: #065f46;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --card: #111114;
+        --subtle: #18181c;
+        --border: #232329;
+        --ink: #f4f4f5;
+        --muted: #a1a1aa;
+        --faint: #71717a;
+        --primary: #fafafa;
+        --primary-ink: #09090b;
+        --ok-bg: rgba(16, 185, 129, 0.14);
+        --ok-border: rgba(16, 185, 129, 0.3);
+        --ok-ink: #6ee7b7;
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 26px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .bank-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .beneficiary {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .amount-box {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: -8px;
+    }
+
+    .field {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .clabe-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .btn-copy-main {
+      width: 100%;
+      background: var(--primary);
+      color: var(--primary-ink);
+      border: none;
+      border-radius: 13px;
+      padding: 15px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy-main:active {
+      transform: scale(0.985);
+    }
+
+    .btn-copy-main.copied {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+    }
+
+    .row-extra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+
+    .extra-text {
+      min-width: 0;
+    }
+
+    .extra-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .btn-mini {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      font-size: 0.74rem;
+      color: var(--faint);
+      text-align: center;
+      line-height: 1.45;
+      padding-top: 2px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="top">
+      <span class="eyebrow">Transferencia SPEI</span>
+      <span class="bank-badge hidden" id="bank"></span>
+    </div>
+
+    <h1 class="beneficiary" id="name">Datos bancarios</h1>
+    <div class="amount-box hidden" id="amount"></div>
+
+    <div class="field">
+      <span class="field-label" id="acct-label">CLABE interbancaria</span>
+      <div class="clabe-value" id="clabe-display">—</div>
+    </div>
+
+    <button type="button" class="btn-copy-main" id="btn-copy-clabe">Copiar CLABE</button>
+
+    <div class="row-extra hidden" id="ref-row">
+      <div class="extra-text">
+        <div class="field-label">Concepto</div>
+        <div class="extra-val" id="ref-val"></div>
+      </div>
+      <button type="button" class="btn-mini" id="btn-copy-ref">Copiar</button>
+    </div>
+
+    <p class="footer">
+      Abre la app de tu banco, pega la cuenta y verifica el nombre del beneficiario antes de transferir.
+    </p>
+  </main>
+
+  <script>
+    (() => {
+      const BANKS = {
+        '002': 'Banamex', '012': 'BBVA México', '014': 'Santander', '019': 'Banjercito',
+        '021': 'HSBC', '030': 'BanBajío', '032': 'IXE', '036': 'Inbursa',
+        '042': 'Mifel', '044': 'Scotiabank', '058': 'Banregio', '059': 'Invex',
+        '060': 'Bansi', '062': 'Afirme', '072': 'Banorte', '106': 'Bank of America',
+        '112': 'BMonex', '113': 'Ve por Más', '127': 'Banco Azteca', '128': 'Autofin',
+        '130': 'Compartamos', '132': 'Multiva', '133': 'Actinver', '137': 'BanCoppel',
+        '138': 'ABC Capital', '140': 'Consubanco', '141': 'Volkswagen Bank', '143': 'CIBanco',
+        '145': 'Bbase', '156': 'Sabadell', '166': 'Banco del Bienestar', '638': 'Nu México',
+        '646': 'STP', '659': 'Opciones Empresariales', '661': 'Alternativos',
+        '689': 'Fondeadora', '706': 'Arcus', '710': 'NVIO', '722': 'Mercado Pago',
+        '723': 'Cuenca', '728': 'Spin by OXXO', '734': 'Fincomún', '901': 'CLS', '902': 'INDEVAL'
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const name = (params.get('n') || '').trim();
+      const rawClabe = (params.get('c') || '').replace(/[^\d]/g, '');
+      const bankParam = (params.get('b') || '').trim();
+      const ref = (params.get('r') || '').trim();
+      const amount = (params.get('m') || '').trim();
+
+      const detectedBank = rawClabe.length === 18 ? (BANKS[rawClabe.slice(0, 3)] || '') : '';
+      const bank = bankParam || detectedBank;
+
+      if (name) {
+        document.getElementById('name').textContent = name;
+        document.title = `Transferir a ${name}`;
+      }
+
+      if (bank) {
+        const bEl = document.getElementById('bank');
+        bEl.textContent = bank;
+        bEl.classList.remove('hidden');
+      }
+
+      if (amount) {
+        const aEl = document.getElementById('amount');
+        const num = Number(amount.replace(/,/g, ''));
+        aEl.textContent = Number.isFinite(num)
+          ? `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
+          : `$${amount} MXN`;
+        aEl.classList.remove('hidden');
+      }
+
+      function formatAccount(digits) {
+        if (digits.length === 18) {
+          return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 17)} ${digits.slice(17)}`;
+        }
+        if (digits.length === 16) {
+          return digits.replace(/(.{4})/g, '$1 ').trim();
+        }
+        return digits || '—';
+      }
+
+      const acctLabel = document.getElementById('acct-label');
+      const btnMain = document.getElementById('btn-copy-clabe');
+
+      if (rawClabe.length === 16) {
+        acctLabel.textContent = 'Número de tarjeta';
+        btnMain.textContent = 'Copiar tarjeta';
+      } else if (rawClabe && rawClabe.length !== 18) {
+        acctLabel.textContent = 'Número de cuenta';
+        btnMain.textContent = 'Copiar cuenta';
+      }
+
+      document.getElementById('clabe-display').textContent = formatAccount(rawClabe);
+
+      if (!rawClabe) {
+        btnMain.disabled = true;
+        btnMain.style.opacity = '0.45';
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+      }
+
+      const defaultBtnLabel = btnMain.textContent;
+      btnMain.addEventListener('click', async () => {
+        if (!rawClabe) return;
+        try {
+          await copyText(rawClabe);
+          btnMain.classList.add('copied');
+          btnMain.textContent = '✓ Copiado — pégalo en tu app bancaria';
+          setTimeout(() => {
+            btnMain.classList.remove('copied');
+            btnMain.textContent = defaultBtnLabel;
+          }, 2600);
+        } catch {
+          btnMain.textContent = 'Selecciona y copia el número arriba';
+        }
+      });
+
+      if (ref) {
+        document.getElementById('ref-row').classList.remove('hidden');
+        document.getElementById('ref-val').textContent = ref;
+        const btnRef = document.getElementById('btn-copy-ref');
+        btnRef.addEventListener('click', async () => {
+          try {
+            await copyText(ref);
+            btnRef.textContent = '✓ Copiado';
+            setTimeout(() => { btnRef.textContent = 'Copiar'; }, 2000);
+          } catch {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
