@@ -165,7 +165,7 @@
     const previewBtn = $('btn-preview-card');
     const noteEl = $('bank-mode-note').querySelector('span');
     if (bankMode === 'card') {
-      noteEl.innerHTML = 'Al escanear abre una tarjeta minimalista con botón de <strong>1 clic para copiar CLABE</strong> (requiere activar GitHub Pages).';
+      noteEl.innerHTML = 'Al escanear abre una tarjeta minimalista con botón de <strong>1 clic para copiar CLABE</strong>.';
       previewBtn.classList.toggle('hidden', !raw);
     } else if (bankMode === 'text') {
       noteEl.innerHTML = 'Guarda Beneficiario, Banco y CLABE directo en el QR. <strong>100% offline</strong>, sin abrir navegador.';
